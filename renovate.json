@@ -2,7 +2,6 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>alunduil/renovate-config:application",
-    "github>alunduil/renovate-config:hold-bundled-dependencies",
     ":automergeMinor",
     ":automergeDigest"
   ],
@@ -13,8 +12,8 @@
       "matchManagers": ["github-actions"]
     },
     {
-      "description": "CI runs actions and runner images on the pull request, so a green major is verified",
-      "matchManagers": ["github-actions"],
+      "description": "CI runs actions, runner images, and pre-commit hooks on the pull request, so a green major is verified",
+      "matchManagers": ["github-actions", "pre-commit"],
       "matchUpdateTypes": ["major"],
       "automerge": true
     },
