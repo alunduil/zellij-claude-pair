@@ -4,7 +4,7 @@
 
 # Renovate's minimum release age needs release timestamps. Docker Hub provides
 # them, and GHCR doesn't.
-FROM jdxcode/mise:2026.11.14@sha256:7178a0bc7eb30d5090f81237fc0a7830f57e52126b9d8df656e24547437a1e53 AS mise
+FROM jdxcode/mise:2026.11.15@sha256:ef583bc6f3a78e5b07902ffcd3920592163fd2e93a704b4e3ed6bc8753bc8948 AS mise
 
 FROM mcr.microsoft.com/devcontainers/base:3.0.14-ubuntu24.04@sha256:88171bb581e19bbb45db77a16a3a5475e2f9ddce025b044c2e5a69a6a1e24fa1
 
