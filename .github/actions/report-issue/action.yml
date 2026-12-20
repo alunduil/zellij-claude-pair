@@ -5,7 +5,7 @@
 # The calling job needs `issues: write`, and a concurrency group so two runs
 # can't both open a report.
 name: Report issue
-description: Open the report issue with this title, or update the open one.
+description: Update the open issue that has this title, or create one.
 
 inputs:
   title:
@@ -15,15 +15,13 @@ inputs:
     description: Path to the issue body.
     required: true
   labels:
-    description: Comma-separated labels.
+    description: Comma-separated labels, set only when creating the issue.
     required: true
 
 runs:
   using: composite
   steps:
-    # Search also returns similar titles, so list the issues and compare titles
-    # exactly to avoid overwriting an unrelated one.
-    - name: Open or update report issue
+    - name: Create or update the report issue
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
         TITLE: ${{ inputs.title }}
@@ -46,7 +44,8 @@ runs:
             github.rest.issues.listForRepo,
             { ...context.repo, state: 'open', per_page: 100 },
           );
-          // The issues API also lists pull requests.
+          // The API also lists pull requests. A looser title match could
+          // overwrite an unrelated issue.
           const report = openIssues.find(
             (issue) => !issue.pull_request && issue.title === title,
           );
