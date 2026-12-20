@@ -21,24 +21,49 @@ inputs:
 runs:
   using: composite
   steps:
-    # Search also returns similar titles, so a looser match could overwrite an
-    # unrelated issue.
-    - name: Find existing report issue
-      id: report
-      shell: bash
-      env:
-        GH_TOKEN: ${{ github.token }}
-        TITLE: ${{ inputs.title }}
-      run: |
-        number=$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open \
-          --search "in:title \"${TITLE}\"" --json number,title \
-          --jq 'map(select(.title == env.TITLE))[0].number // empty')
-        echo "number=${number}" >>"${GITHUB_OUTPUT}"
-
+    # Search also returns similar titles, so list the issues and compare titles
+    # exactly to avoid overwriting an unrelated one.
     - name: Open or update report issue
-      uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710 # v6.0.0
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        TITLE: ${{ inputs.title }}
+        CONTENT_FILEPATH: ${{ inputs.content-filepath }}
+        LABELS: ${{ inputs.labels }}
       with:
-        title: ${{ inputs.title }}
-        content-filepath: ${{ inputs.content-filepath }}
-        issue-number: ${{ steps.report.outputs.number }}
-        labels: ${{ inputs.labels }}
+        script: |
+          const fs = require('fs');
+
+          // GitHub rejects longer issue bodies.
+          const MAX_BODY_LENGTH = 65_536;
+
+          const { TITLE: title, CONTENT_FILEPATH, LABELS } = process.env;
+          const body = fs
+            .readFileSync(CONTENT_FILEPATH, 'utf8')
+            .slice(0, MAX_BODY_LENGTH);
+
+          const issues = await github.paginate(github.rest.issues.listForRepo, {
+            ...context.repo,
+            state: 'open',
+            per_page: 100,
+          });
+          // The issues API also lists pull requests.
+          const report = issues.find(
+            (issue) => !issue.pull_request && issue.title === title,
+          );
+
+          if (report) {
+            await github.rest.issues.update({
+              ...context.repo,
+              issue_number: report.number,
+              body,
+            });
+            core.info(`Updated issue #${report.number}`);
+          } else {
+            const { data: created } = await github.rest.issues.create({
+              ...context.repo,
+              title,
+              body,
+              labels: LABELS.split(',').map((label) => label.trim()),
+            });
+            core.info(`Created issue #${created.number}`);
+          }

@@ -21,11 +21,6 @@
       "description": "CI never loads the plugin in zellij, so a new plugin API can break it with every check green",
       "matchDepNames": ["zellij-tile"],
       "automerge": false
-    },
-    {
-      "description": "This action only writes report issues, so no check can run it before merge",
-      "matchDepNames": ["peter-evans/create-issue-from-file"],
-      "automerge": false
     }
   ]
 }
