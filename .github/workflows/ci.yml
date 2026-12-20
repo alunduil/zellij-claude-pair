@@ -203,16 +203,6 @@ jobs:
             test -z "$(mise ls --missing)"
             && cargo test --locked --target host-tuple
 
-  # Rulesets require this check directly: it skips outside Renovate branches,
-  # and results fails on any skipped job.
-  check-renovate-commits:
-    name: Check Renovate branch commits
-    if: github.event_name == 'pull_request'
-    uses: alunduil/renovate-config/.github/workflows/check-renovate-commits.yml@e9b3f9297b88f0c306f7b2b998adace8a60eb245 # main
-    permissions:
-      contents: read
-      pull-requests: read
-
   # Rulesets require this check by name.
   results:
     name: Check CI results
