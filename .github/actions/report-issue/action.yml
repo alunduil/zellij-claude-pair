@@ -36,18 +36,18 @@ runs:
           // GitHub rejects longer issue bodies.
           const MAX_BODY_LENGTH = 65_536;
 
-          const { TITLE: title, CONTENT_FILEPATH, LABELS } = process.env;
+          const title = process.env.TITLE;
+          const labels = process.env.LABELS.split(',').map((label) => label.trim());
           const body = fs
-            .readFileSync(CONTENT_FILEPATH, 'utf8')
+            .readFileSync(process.env.CONTENT_FILEPATH, 'utf8')
             .slice(0, MAX_BODY_LENGTH);
 
-          const issues = await github.paginate(github.rest.issues.listForRepo, {
-            ...context.repo,
-            state: 'open',
-            per_page: 100,
-          });
+          const openIssues = await github.paginate(
+            github.rest.issues.listForRepo,
+            { ...context.repo, state: 'open', per_page: 100 },
+          );
           // The issues API also lists pull requests.
-          const report = issues.find(
+          const report = openIssues.find(
             (issue) => !issue.pull_request && issue.title === title,
           );
 
@@ -63,7 +63,7 @@ runs:
               ...context.repo,
               title,
               body,
-              labels: LABELS.split(',').map((label) => label.trim()),
+              labels,
             });
             core.info(`Created issue #${created.number}`);
           }
