@@ -11,7 +11,7 @@
       "matchManagers": ["github-actions"]
     },
     {
-      "description": "The required Check CI results job waits on the devcontainer build, which fails on a broken image or feature",
+      "description": "A broken image or feature fails the devcontainer build, and the required Check CI results job needs that build",
       "matchManagers": ["devcontainer", "dockerfile"],
       "matchFileNames": [".devcontainer/**"],
       "automerge": true
