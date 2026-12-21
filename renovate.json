@@ -2,20 +2,13 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>alunduil/renovate-config:application",
-    "github>alunduil/renovate-config:automerge-minor",
-    ":automergeDigest"
+    "github>alunduil/renovate-config:automerge-minor"
   ],
   "platformAutomerge": false,
   "packageRules": [
     {
       "groupName": "GitHub Actions",
       "matchManagers": ["github-actions"]
-    },
-    {
-      "description": "CI runs actions, runner images, and pre-commit hooks on the pull request, so a green major is verified",
-      "matchManagers": ["github-actions", "pre-commit"],
-      "matchUpdateTypes": ["major"],
-      "automerge": true
     },
     {
       "description": "The required Check CI results job waits on the devcontainer build, which fails on a broken image or feature",
