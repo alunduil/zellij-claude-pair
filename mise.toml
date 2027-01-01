@@ -10,4 +10,4 @@ lockfile_platforms = ["linux-x64"]
 cargo-deny = "0.22.3"
 # The github backend can select lychee's static musl build. The glibc build
 # aqua installs fails on hosts with an older glibc.
-"github:lycheeverse/lychee" = { version = "0.24.2", version_prefix = "lychee-v", matching = "musl" }
+"github:lycheeverse/lychee" = { version = "0.25.0", version_prefix = "lychee-v", matching = "musl" }
